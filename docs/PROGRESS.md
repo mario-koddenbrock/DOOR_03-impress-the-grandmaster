@@ -14,3 +14,16 @@
 - Broken/blocked: download returns 403 until Mario accepts the competition rules on the website.
 - Next: download, read the metric from the Evaluation tab, quick data look, baseline.
 - Open questions: OK to send S6E12 to the TabPFN API.
+
+## 2026-12-03 12:15
+- S6E12: 699,689 train / 299,867 test rows, 27 features, 17.8% attrition, metric ROC AUC. Source data:
+  "Employee Attrition & HR Analytics 2026" (CC0, 5,000 rows, itself simulated with NumPy; gen.py not
+  published).
+- Fixed 5-fold CV (run.py). LightGBM 0.83536; LightGBM + original rows 0.83538 (no gain).
+  TabPFN-4 fold 0: 0.83643 vs LightGBM fold 0 0.83535 (+0.0011); best rank blend 0.83650; predictions
+  correlate 0.993. One fold costs ~2M API tokens.
+- First submission (TabPFN-4, fold-0 model): public LB 0.83744, rank ~260/495 (median 0.83752).
+  LB is ~0.001 above our CV. Top 50 are at 0.8388, mostly stacks of public OOF banks; the best
+  single-model notebook reports LB 0.83788 with per-value target means and 3 feature pairs.
+- Next: per-value target-mean features and feature pairs (LightGBM, free), then TabPFN-4 on them.
+- Open questions: how much API quota to spend (full CV = ~10M tokens, two days of the 5M quota).

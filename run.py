@@ -17,6 +17,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 DATA = Path("data/s6e12")
+ORIGINAL = Path("data/original/employee_attrition_hr_2026.csv")
 OUT = Path("scratch")
 TARGET = "attrition"
 N_FOLDS, SEED = 5, 42
@@ -25,13 +26,18 @@ API_MODELS = {"tabpfn4": ("v4_default", "v4")}
 
 def load():
     tr, te = pd.read_csv(DATA / "train.csv"), pd.read_csv(DATA / "test.csv")
+    # The CC0 dataset the competition data was generated from (5,000 rows, NumPy-simulated):
+    # kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026
+    orig = pd.read_csv(ORIGINAL).drop(columns="employee_id")
     y = (tr.pop(TARGET) == "Yes").astype(int).to_numpy()
+    y_orig = (orig.pop(TARGET) == "Yes").astype(int).to_numpy()
     feats = [c for c in tr.columns if c != "id"]
+    orig = orig[feats]
     cats = [c for c in feats if tr[c].dtype == object or tr[c].dtype == bool]
-    for c in cats:  # one shared category set so train and test codes agree
-        dtype = pd.CategoricalDtype(sorted(set(tr[c].astype(str)) | set(te[c].astype(str))))
-        tr[c], te[c] = tr[c].astype(str).astype(dtype), te[c].astype(str).astype(dtype)
-    return tr, te, y, feats, cats
+    for c in cats:  # one shared category set so all codes agree
+        dtype = pd.CategoricalDtype(sorted(set().union(*(set(d[c].astype(str)) for d in (tr, te, orig)))))
+        tr[c], te[c], orig[c] = (d[c].astype(str).astype(dtype) for d in (tr, te, orig))
+    return tr, te, y, feats, cats, orig, y_orig
 
 
 def make_model(name: str):
@@ -55,14 +61,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=["lgbm", *API_MODELS])
     ap.add_argument("--folds", type=int, nargs="*", default=list(range(N_FOLDS)))
+    ap.add_argument("--original", action="store_true", help="add the original rows to every fit set")
     ap.add_argument("--dry-run", action="store_true", help="API models: token estimate only")
     ap.add_argument("--max-tokens", type=int, default=20_000_000)
     args = ap.parse_args()
 
-    tr, te, y, feats, cats = load()
+    tr, te, y, feats, cats, X_orig, y_orig = load()
     X, X_te = tr[feats], te[feats]
     if args.model in API_MODELS:
-        X, X_te = as_codes(X, cats), as_codes(X_te, cats)
+        X, X_te, X_orig = as_codes(X, cats), as_codes(X_te, cats), as_codes(X_orig, cats)
+    name = args.model + ("+orig" if args.original else "")
     folds = list(StratifiedKFold(N_FOLDS, shuffle=True, random_state=SEED).split(X, y))
     print(f"{args.model}: {len(X):,} train rows, {len(X_te):,} test rows, {len(feats)} features, "
           f"{y.mean():.3f} positive", flush=True)
@@ -70,7 +78,9 @@ def main():
     oof, test_pred, t0 = np.full(len(X), np.nan), np.zeros(len(X_te)), time.time()
     for k, f in enumerate(args.folds, 1):
         fit_idx, val_idx = folds[f]
-        X_fit, X_val = X.iloc[fit_idx], X.iloc[val_idx]
+        X_fit, X_val, y_fit = X.iloc[fit_idx], X.iloc[val_idx], y[fit_idx]
+        if args.original:  # only into the fit set, so validation stays competition data
+            X_fit, y_fit = pd.concat([X_fit, X_orig]), np.concatenate([y_fit, y_orig])
         X_pred = pd.concat([X_val, X_te])  # one API call predicts the fold and the test set
         if args.model in API_MODELS:
             from tabpfn_client import estimate_cost
@@ -84,14 +94,14 @@ def main():
         a = time.time()
         if args.model == "lgbm":
             import lightgbm as lgb
-            model.fit(X_fit, y[fit_idx], eval_set=[(X_val, y[val_idx])], eval_metric="auc",
+            model.fit(X_fit, y_fit, eval_set=[(X_val, y[val_idx])], eval_metric="auc",
                       callbacks=[lgb.early_stopping(200, verbose=False)])
         else:
-            model.fit(X_fit, y[fit_idx])
+            model.fit(X_fit, y_fit)
         p = model.predict_proba(X_pred)[:, 1]
         oof[val_idx], test_pred = p[: len(val_idx)], test_pred + p[len(val_idx):] / len(args.folds)
         auc = roc_auc_score(y[val_idx], oof[val_idx])
-        row = {"model": args.model, "fold": f, "auc": round(auc, 5), "seconds": round(time.time() - a, 1),
+        row = {"model": name, "fold": f, "auc": round(auc, 5), "seconds": round(time.time() - a, 1),
                "best_iter": getattr(model, "best_iteration_", None)}
         with open("results.jsonl", "a") as fh:
             fh.write(json.dumps(row) + "\n")
@@ -102,9 +112,9 @@ def main():
         return
     for sub, values, ids in (("oof", oof, tr["id"]), ("test", test_pred, te["id"])):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
-        pd.DataFrame({"id": ids, TARGET: values}).to_parquet(OUT / sub / f"{args.model}.parquet")
+        pd.DataFrame({"id": ids, TARGET: values}).to_parquet(OUT / sub / f"{name}.parquet")
     done = ~np.isnan(oof)
-    print(f"{args.model}: out-of-fold AUC {roc_auc_score(y[done], oof[done]):.5f} on {done.sum():,} rows "
+    print(f"{name}: out-of-fold AUC {roc_auc_score(y[done], oof[done]):.5f} on {done.sum():,} rows "
           f"({len(args.folds)} folds, {time.time() - t0:.0f}s)", flush=True)
 
 

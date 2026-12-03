@@ -3,3 +3,9 @@
 {"model": "lgbm", "fold": 2, "auc": 0.83455, "seconds": 24.1, "best_iter": 565}
 {"model": "lgbm", "fold": 3, "auc": 0.83582, "seconds": 20.0, "best_iter": 409}
 {"model": "lgbm", "fold": 4, "auc": 0.83523, "seconds": 18.8, "best_iter": 400}
+{"model": "lgbm+orig", "fold": 0, "auc": 0.83539, "seconds": 23.9, "best_iter": 603}
+{"model": "lgbm+orig", "fold": 1, "auc": 0.83575, "seconds": 18.5, "best_iter": 395}
+{"model": "tabpfn4", "fold": 0, "auc": 0.83643, "seconds": 95.1, "best_iter": null}
+{"model": "lgbm+orig", "fold": 2, "auc": 0.83473, "seconds": 20.5, "best_iter": 451}
+{"model": "lgbm+orig", "fold": 3, "auc": 0.83581, "seconds": 18.7, "best_iter": 410}
+{"model": "lgbm+orig", "fold": 4, "auc": 0.83524, "seconds": 21.1, "best_iter": 492}
