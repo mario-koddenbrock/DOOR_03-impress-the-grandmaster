@@ -14,3 +14,24 @@ submitting or a clear reason to drop it.
 
 Rules: no data, predictions or submissions in git; Kaggle credentials only from
 ~/Repository/kaggle/.env, never printed; each new dataset needs Mario's OK before the API.
+
+# Plan: Autofit with local and cluster-hosted TabPFN (B2, agreed 2026-12-03)
+
+Mario: fork PriorLabs/autofit, add local models and a SLURM/Kubernetes setup, test with TabPFN-3.5
+on the HTW cluster, open a PR once it really works; autonomously.
+
+1. Fork `mario-koddenbrock/autofit`, branch `local-backends`. Upstream rules (CONTRIBUTING.md):
+   ruff check + format, `uv run pytest -n 4 tests`, leave `uv.lock` alone unless a dependency is
+   added, open an issue before a larger PR.
+2. Backend choice by environment, default unchanged (`api`):
+   - `AUTOFIT_BACKEND=local`: open-weight TabPFN (`tabpfn` package, `AUTOFIT_LOCAL_MODEL`,
+     default `v3.5`) on this machine's GPU/MPS/CPU;
+   - `AUTOFIT_BACKEND=remote`: the same model behind `autofit-serve` on a GPU node
+     (`AUTOFIT_REMOTE_URL`, shared secret `AUTOFIT_REMOTE_TOKEN`); stateless fit+predict per
+     call, numeric arrays as `.npz` without pickle.
+   Same `get_model()` names and mixins (categorical names, row weights); server CV, token and
+   usage checks only for `api`.
+3. Deploy examples: SLURM sbatch and a Kubernetes Job + Service for `autofit-serve`; docs.
+4. Tests with fakes (no torch in CI); local MPS smoke run; HTW A100 run with v3.5 through an
+   SSH tunnel on a public table.
+5. Issue + PR upstream.
