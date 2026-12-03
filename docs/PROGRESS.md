@@ -66,3 +66,23 @@
     compare which notes changed which experiments; submit the better final model.
 - Open questions for me
   - None.
+
+## 2026-12-03 23:50
+- What I did
+  - B2: forked Autofit (`mario-koddenbrock/autofit`, branch `local-backends`). `AUTOFIT_BACKEND`
+    = `api` (default) | `local` (open-weights TabPFN via the `tabpfn` package, v3.5) | `remote`
+    (`autofit-serve` on a GPU, `.npz` float arrays, bearer token). SLURM and Kubernetes examples
+    in `deploy/`. 1191 tests pass (10 new), plugin tests pass.
+  - HTW test: `autofit-serve` as SLURM job 239065 on an A100, SSH tunnel from the Mac. Full
+    session 338825 on OpenML Adult (48,842 rows, 8 folds, budget 8): baseline TabPFN-3.5 ROC AUC
+    0.9342, best 007 no_sign_flip 0.9343, ensemble 0.9343; final model and `autofit predict` on new
+    rows through the server. ~7.5 s per fold, 70-85 s per experiment. Job cancelled afterwards.
+  - Upstream: issue PriorLabs/autofit#6, PR PriorLabs/autofit#7.
+  - A1 run 1 (b18d4b) still running: 26/40, best te_pairs_smooth100 0.83556.
+- What is now broken / WIP
+  - Nothing; the shared secret is in `scratch/autofit_serve_token` (and `~/.autofit-serve-token`
+    on HTW), both mode 600.
+- Next concrete step
+  - Answer maintainer review on #7; finish A1 run 1, then run 2 with notes.
+- Open questions for me
+  - None.
