@@ -14,3 +14,4 @@
 {"model": "lgbm+te", "fold": 2, "auc": 0.83496, "seconds": 25.5, "best_iter": 475}
 {"model": "lgbm+te", "fold": 3, "auc": 0.83622, "seconds": 27.8, "best_iter": 512}
 {"model": "lgbm+te", "fold": 4, "auc": 0.83553, "seconds": 32.6, "best_iter": 629}
+{"model": "tabpfn4+te+full", "fold": "full", "auc": null, "seconds": 97.5, "best_iter": null}

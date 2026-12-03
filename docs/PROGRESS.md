@@ -32,3 +32,20 @@
 - Per-value target means (inner 5-fold, smoothing 20) as extra features: LightGBM 0.83536 -> 0.83558.
 - Next: decide with Mario whether A1 continues (TabPFN-4 with these features, full-data fit) or B1
   starts. Each TabPFN-4 fold costs ~2M tokens.
+
+## 2026-12-03 13:30
+- A1: TabPFN-4 + per-value target means, fit on all 700k rows (2.0M tokens): public LB 0.83804, rank
+  ~184/495 (before 0.83744). Above the best single-model public notebook (0.83788); the top 50
+  (0.8388) are stacks of public OOF banks.
+- B1 (care.py, CARE approved for the API by Mario): normal-behaviour models per component
+  temperature, alert when the 6-hour mean residual exceeds calibration mean + 5 sd (calibration =
+  last 10% of the training year; fixed before looking at the prediction period).
+  - Farm A is unsuitable: in 11 of 12 anomaly events the turbine is down (status 4) for the whole
+    event window. LightGBM: 0/12 detected, false alarms on 4/10 normal events.
+  - Farm B (6 anomaly, 9 normal events; windows 91-99% normal operation), LightGBM: alarms in the
+    window for 6/6 anomaly events, but false alarms on 5/9 normal events. The transformer-cell model
+    separates 2 of 3 transformer faults clearly (max z 8.6 and 11.3 vs at most 5.4 on normal
+    events); the rotor-bearing faults are weak (z 3.2 vs up to 2.8); the generator-bearing model is
+    poor (calibration RMSE 9.9 K) and causes most false alarms.
+- Next: TabPFN-4 as the normal-behaviour model on farm B (token estimate above), then a daily
+  alert job around it.

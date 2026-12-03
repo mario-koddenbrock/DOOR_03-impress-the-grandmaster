@@ -86,6 +86,7 @@ def main():
     ap.add_argument("--folds", type=int, nargs="*", default=list(range(N_FOLDS)))
     ap.add_argument("--te", action="store_true", help="add per-value target means as features")
     ap.add_argument("--original", action="store_true", help="add the original rows to every fit set")
+    ap.add_argument("--full", action="store_true", help="fit on all training rows, predict the test set only")
     ap.add_argument("--dry-run", action="store_true", help="API models: token estimate only")
     ap.add_argument("--max-tokens", type=int, default=20_000_000)
     args = ap.parse_args()
@@ -96,6 +97,8 @@ def main():
         X, X_te, X_orig = as_codes(X, cats), as_codes(X_te, cats), as_codes(X_orig, cats)
     name = args.model + ("+orig" if args.original else "") + ("+te" if args.te else "")
     folds = list(StratifiedKFold(N_FOLDS, shuffle=True, random_state=SEED).split(X, y))
+    if args.full:  # one "fold" with every row in the fit set and no validation rows
+        folds, args.folds, name = [(np.arange(len(X)), np.arange(0))], [0], name + "+full"
     print(f"{args.model}: {len(X):,} train rows, {len(X_te):,} test rows, {len(feats)} features, "
           f"{y.mean():.3f} positive", flush=True)
 
@@ -130,8 +133,8 @@ def main():
             model.fit(X_fit, y_fit)
         p = model.predict_proba(X_pred)[:, 1]
         oof[val_idx], test_pred = p[: len(val_idx)], test_pred + p[len(val_idx):] / len(args.folds)
-        auc = roc_auc_score(y[val_idx], oof[val_idx])
-        row = {"model": name, "fold": f, "auc": round(auc, 5), "seconds": round(time.time() - a, 1),
+        auc = roc_auc_score(y[val_idx], oof[val_idx]) if len(val_idx) else float("nan")
+        row = {"model": name, "fold": "full" if args.full else f, "auc": None if args.full else round(auc, 5), "seconds": round(time.time() - a, 1),
                "best_iter": getattr(model, "best_iteration_", None)}
         with open("results.jsonl", "a") as fh:
             fh.write(json.dumps(row) + "\n")
@@ -143,6 +146,9 @@ def main():
     for sub, values, ids in (("oof", oof, tr["id"]), ("test", test_pred, te["id"])):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
         pd.DataFrame({"id": ids, TARGET: values}).to_parquet(OUT / sub / f"{name}.parquet")
+    if args.full:
+        print(f"{name}: test predictions written ({time.time() - t0:.0f}s)", flush=True)
+        return
     done = ~np.isnan(oof)
     print(f"{name}: out-of-fold AUC {roc_auc_score(y[done], oof[done]):.5f} on {done.sum():,} rows "
           f"({len(args.folds)} folds, {time.time() - t0:.0f}s)", flush=True)
