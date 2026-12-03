@@ -27,3 +27,8 @@
   single-model notebook reports LB 0.83788 with per-value target means and 3 feature pairs.
 - Next: per-value target-mean features and feature pairs (LightGBM, free), then TabPFN-4 on them.
 - Open questions: how much API quota to spend (full CV = ~10M tokens, two days of the 5M quota).
+
+## 2026-12-03 12:35
+- Per-value target means (inner 5-fold, smoothing 20) as extra features: LightGBM 0.83536 -> 0.83558.
+- Next: decide with Mario whether A1 continues (TabPFN-4 with these features, full-data fit) or B1
+  starts. Each TabPFN-4 fold costs ~2M tokens.

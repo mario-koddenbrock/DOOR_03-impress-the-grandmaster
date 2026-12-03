@@ -9,3 +9,8 @@
 {"model": "lgbm+orig", "fold": 2, "auc": 0.83473, "seconds": 20.5, "best_iter": 451}
 {"model": "lgbm+orig", "fold": 3, "auc": 0.83581, "seconds": 18.7, "best_iter": 410}
 {"model": "lgbm+orig", "fold": 4, "auc": 0.83524, "seconds": 21.1, "best_iter": 492}
+{"model": "lgbm+te", "fold": 0, "auc": 0.8353, "seconds": 24.2, "best_iter": 403}
+{"model": "lgbm+te", "fold": 1, "auc": 0.83591, "seconds": 26.1, "best_iter": 429}
+{"model": "lgbm+te", "fold": 2, "auc": 0.83496, "seconds": 25.5, "best_iter": 475}
+{"model": "lgbm+te", "fold": 3, "auc": 0.83622, "seconds": 27.8, "best_iter": 512}
+{"model": "lgbm+te", "fold": 4, "auc": 0.83553, "seconds": 32.6, "best_iter": 629}

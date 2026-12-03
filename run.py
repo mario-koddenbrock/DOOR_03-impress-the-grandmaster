@@ -40,6 +40,29 @@ def load():
     return tr, te, y, feats, cats, orig, y_orig
 
 
+def target_means(X_fit, y_fit, X_apply: list, feats, m: float = 20.0):
+    """Per-value target means (every value, numeric or not, as a category), smoothed towards the
+    prior with weight m. Fit rows get out-of-fold means from an inner 5-fold split, so a row never
+    sees its own label; X_apply frames get the means of the whole fit set."""
+    prior, y_s = y_fit.mean(), pd.Series(y_fit, index=X_fit.index)
+    out_fit = pd.DataFrame(index=X_fit.index)
+    out_apply = [pd.DataFrame(index=x.index) for x in X_apply]
+    inner = list(StratifiedKFold(5, shuffle=True, random_state=SEED + 1).split(X_fit, y_fit))
+    for c in feats:
+        col = X_fit[c].astype(str)
+        te = np.empty(len(X_fit))
+        for a, b in inner:
+            g = y_s.iloc[a].groupby(col.iloc[a].values).agg(["sum", "count"])
+            means = (g["sum"] + m * prior) / (g["count"] + m)
+            te[b] = col.iloc[b].map(means).fillna(prior).to_numpy()
+        out_fit[f"te_{c}"] = te
+        g = y_s.groupby(col.values).agg(["sum", "count"])
+        means = (g["sum"] + m * prior) / (g["count"] + m)
+        for x, o in zip(X_apply, out_apply):
+            o[f"te_{c}"] = x[c].astype(str).map(means).fillna(prior).to_numpy()
+    return out_fit, out_apply
+
+
 def make_model(name: str):
     if name == "lgbm":
         import lightgbm as lgb
@@ -61,6 +84,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=["lgbm", *API_MODELS])
     ap.add_argument("--folds", type=int, nargs="*", default=list(range(N_FOLDS)))
+    ap.add_argument("--te", action="store_true", help="add per-value target means as features")
     ap.add_argument("--original", action="store_true", help="add the original rows to every fit set")
     ap.add_argument("--dry-run", action="store_true", help="API models: token estimate only")
     ap.add_argument("--max-tokens", type=int, default=20_000_000)
@@ -70,7 +94,7 @@ def main():
     X, X_te = tr[feats], te[feats]
     if args.model in API_MODELS:
         X, X_te, X_orig = as_codes(X, cats), as_codes(X_te, cats), as_codes(X_orig, cats)
-    name = args.model + ("+orig" if args.original else "")
+    name = args.model + ("+orig" if args.original else "") + ("+te" if args.te else "")
     folds = list(StratifiedKFold(N_FOLDS, shuffle=True, random_state=SEED).split(X, y))
     print(f"{args.model}: {len(X):,} train rows, {len(X_te):,} test rows, {len(feats)} features, "
           f"{y.mean():.3f} positive", flush=True)
@@ -81,7 +105,13 @@ def main():
         X_fit, X_val, y_fit = X.iloc[fit_idx], X.iloc[val_idx], y[fit_idx]
         if args.original:  # only into the fit set, so validation stays competition data
             X_fit, y_fit = pd.concat([X_fit, X_orig]), np.concatenate([y_fit, y_orig])
-        X_pred = pd.concat([X_val, X_te])  # one API call predicts the fold and the test set
+        if args.te:
+            te_fit, (te_val, te_te) = target_means(X_fit, y_fit, [X_val, X_te], feats)
+            X_fit, X_val = pd.concat([X_fit, te_fit], axis=1), pd.concat([X_val, te_val], axis=1)
+            X_te_k = pd.concat([X_te, te_te], axis=1)
+        else:
+            X_te_k = X_te
+        X_pred = pd.concat([X_val, X_te_k])  # one API call predicts the fold and the test set
         if args.model in API_MODELS:
             from tabpfn_client import estimate_cost
             tokens = estimate_cost(X_fit, X_pred, model_version=API_MODELS[args.model][1]).estimated_cost
