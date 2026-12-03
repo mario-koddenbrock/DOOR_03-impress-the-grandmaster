@@ -49,3 +49,20 @@
     poor (calibration RMSE 9.9 K) and causes most false alarms.
 - Next: TabPFN-4 as the normal-behaviour model on farm B (token estimate above), then a daily
   alert job around it.
+
+## 2026-12-03 16:30
+- What I did
+  - Autofit is public (github.com/PriorLabs/autofit, Apache-2.0, a Claude Code plugin); installed
+    from the `priorlabs` marketplace, signed in, `/af doctor` all ok. The TabPFN account has a
+    monthly budget (6.96B tokens left, resets 1 Jan), not a 5M daily one.
+  - A1 run 1 (no notes) started: Autofit session `b18d4b` on `data/s6e12/train.csv`, target
+    `attrition`, ROC AUC, one fold of 8 (train ~612k, score ~87k), `id` dropped, `test.csv` as
+    fixed test set, budget 40, no review, minimal context (what a row is, the metric). About 1M
+    TabPFN tokens per experiment.
+- What is now broken / WIP
+  - Session b18d4b running.
+- Next concrete step
+  - Run 2: same setup and budget, with our notes (original dataset, ratio features), then
+    compare which notes changed which experiments; submit the better final model.
+- Open questions for me
+  - None.
