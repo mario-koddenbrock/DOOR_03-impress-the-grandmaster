@@ -1,0 +1,9 @@
+data/
+scratch/
+cluster/
+submissions/
+**/predictions/
+.env
+__pycache__/
+.DS_Store
+.idea/
