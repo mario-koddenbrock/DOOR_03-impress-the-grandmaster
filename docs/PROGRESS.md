@@ -131,3 +131,27 @@
     0.83823.
 - Open questions for me
   - Submit scratch/kaggle_s6e12/submission_run2_ensemble.csv?
+
+## 2026-12-04 18:46
+- What I did
+  - Submitted run 2 ensemble: public LB 0.83824 (run 1: 0.83823). Then, on Mario's go-ahead,
+    pushed further in three tracks (all five of today's submissions used).
+  - Free blends: rank blend run1+run2 ensembles 0.83826; + lgbm+TE 0.83819 (the GBDT dilutes).
+  - Token experiments (autofit continue on 1bcb7b, round 2, 3 experiments ~3M tokens):
+    041 run1_te_pairs_cross 0.83545, 042 semisup_rare_pool_te 0.83537, 043 ratios_plus_digit_te
+    0.83548 - all below the round-1 best; final model unchanged (best 029, ensemble 0.83576).
+  - Public OOF-bank stack: the top 50 (0.8388) are stacks of shared OOF banks. Downloaded six
+    public finals via the Kaggle API (kozykappa V20 0.83888, areebbb 0.83888, goodpjw2008
+    0.83884, jinusun 0.83884, najiama, asteriospanoras own stack) into scratch/oof_banks/, plus
+    the OOF arrays of the asteriospanoras bank. 9-way equal rank stack of the six public finals
+    + run1 + run2 ensembles + lgbm+TE: public LB 0.83873, our best so far (+0.00049 over run 2).
+  - Reading: our TabPFN ensembles are the most diverse members (Spearman ~0.9977 vs the public
+    core) but weaker than the bank, so equal weights leave 0.0001 on the table. Best of our
+    submissions today: 0.83873 (stack) vs 0.83826 (our-only blend).
+- What is now broken or WIP
+  - Nothing. Submission quota exhausted until tomorrow (5/day).
+- Next concrete step
+  - With tomorrow's fresh quota: weighted stacks - pure 6-way public core, then public core +
+    a small dose of the run1/run2 ensembles (e.g. 0.7/0.15/0.15 ranks), read off the LB.
+- Open questions for me
+  - Keep spending tomorrow's quota on weighted-stack tuning, or stop at 0.83873?
