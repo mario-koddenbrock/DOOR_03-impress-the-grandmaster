@@ -93,3 +93,9 @@
 - Broken / WIP: SLURM path of the launcher not run on a real cluster (HTW on hold).
 - Next: run 2 on S6E12 with notes; Kaggle submission only after Mario's OK.
 - Open questions: HTW SLURM test of the launcher allowed? Submit run 1 ensemble to Kaggle?
+
+## 2026-12-04 10:10
+- Submitted the A1 run 1 ensemble (b18d4b) to Kaggle S6E12: public 0.83823 (earlier best from the kaggle session: 0.83804). File: scratch/kaggle_s6e12/submission_run1_ensemble.csv.
+- B2: PR #7 marked draft. All Bugbot findings fixed and answered (13 in two rounds). `autofit-cluster` tested on HTW SLURM (A100) and BHT Kubernetes (A100, H200); `connect` added; `--stop-after` verified on the cluster.
+- Next: run 2 on S6E12 with notes; wait for maintainer reply on issue #6 / PR #7.
+- Open questions: none new.
