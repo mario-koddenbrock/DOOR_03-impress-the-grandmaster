@@ -99,3 +99,35 @@
 - B2: PR #7 marked draft. All Bugbot findings fixed and answered (13 in two rounds). `autofit-cluster` tested on HTW SLURM (A100) and BHT Kubernetes (A100, H200); `connect` added; `--stop-after` verified on the cluster.
 - Next: run 2 on S6E12 with notes; wait for maintainer reply on issue #6 / PR #7.
 - Open questions: none new.
+
+## 2026-12-04 17:43
+- What I did
+  - A1 run 2 (Autofit 1bcb7b) with steering notes, identical setup to run 1 b18d4b (same
+    context, single fold of 8, budget 40, no review, claude-opus-5-5/high/expert). Baseline
+    0.83534, identical to run 1. Best single: 029_best_plus_user_ratios 0.83561 (+0.00027);
+    ensemble 0.83576 (+0.00042), 7 members incl. 029. Run 1: best 013_te_pairs_smooth100
+    0.83556, ensemble 0.83574. The +0.00005/+0.00002 differences are within run-to-run noise
+    (~0.00025 between near-identical setups).
+  - Which notes changed which experiments:
+    - Ratios note: direct. 004 ran the two requested ratios first (alone 0.83516, below
+      baseline); 029 = onehot_all_nominals + both ratios = best single model and in the final
+      ensemble (weight 1/7). Run 1 found ratios on its own (004_domain_ratios 0.83508) but
+      kept them out of the final model.
+    - Synthetic/original-dataset note: steered the exact-value artifact line (009
+      integer_flags, 023 decimal_digit_te, 037 te_int_highcard); the agent explicitly frames
+      the gain as "signal tied to specific values" of the synthetic data. 023 and 037 are in
+      the final ensemble. Run 1 did a similar artifact hunt without the note (010_te_pairs_frac
+      is in its ensemble).
+    - Class-balance note: considered, no change. The agent reweighted nothing: ROC AUC is
+      rank-based.
+  - `autofit predict` on test.csv -> scratch/kaggle_s6e12/submission_run2_ensemble.csv (Kaggle
+    format, same serialization as run 1's file, 299,867 rows, corr 0.9996 with run 1's
+    probabilities). Run 1's raw predictions backed up to scratch/kaggle_s6e12/test.predictions_run1.csv.
+    Reports in scratch/autofit_reports/. Run 2 took 45 min vs 77 for run 1.
+- What is now broken or WIP
+  - Nothing. Run 2's submission is written but not submitted.
+- Next concrete step
+  - Submit the run 2 ensemble (or the better of the two) and compare public LB with run 1's
+    0.83823.
+- Open questions for me
+  - Submit scratch/kaggle_s6e12/submission_run2_ensemble.csv?
