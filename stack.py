@@ -1,0 +1,88 @@
+"""Build the rank-blend candidate submissions for S6E12 from the public OOF-bank finals
+downloaded into scratch/oof_banks/ and our own model test predictions.
+
+    python stack.py
+
+Writes scratch/kaggle_s6e12/stack_*.csv, each id,attrition, ranked to [0, 1].
+Rank blending is scale-invariant, so public files that ship rank-normalized values
+(mean 0.5) mix in without re-calibration.
+"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import rankdata
+
+B = Path("scratch/oof_banks")
+OUT = Path("scratch/kaggle_s6e12")
+N = 299867
+
+PUBLIC = {  # member -> file (all are finals of public notebooks, one per notebook)
+    "kozykappa_v20":      B / "kozykappa_output/submission.csv",              # LB 0.83888
+    "areebbb_ranks":      B / "areebbb_output/submission.csv",                # LB 0.83888
+    "kalidenaiarys":      B / "kalidenaiarys_output/submission.csv",          # LB 0.83888
+    "goodpjw2008":        B / "goodpjw2008_output/submission.csv",            # LB 0.83884
+    "jinusun_gentf":      B / "jinusun_output/submission.csv",                # LB 0.83884
+    "najiama":            B / "najiama_output/submission.csv",                # OOF 0.83768
+    "monya1_fullstack":   B / "monya1_output/submission_full_stack.csv",      # nested 0.83764
+    "asteriospanoras":    B / "asteriospanoras_output/submission_own_stack.csv",  # OOF 0.83727
+}
+OURS = {  # member -> (file, column)
+    "run1_ens": (Path("scratch/kaggle_s6e12/test.predictions_run1.csv"), "proba_Yes"),  # LB 0.83823
+    "run2_ens": (Path("data/s6e12/test.predictions_run2.csv"), "proba_Yes"),            # LB 0.83824
+}
+
+
+def load(path: Path, col: str = "attrition"):
+    df = pd.read_csv(path)
+    assert col in df.columns and len(df) == N, (path, list(df.columns), len(df))
+    return df["id"].values, df[col].values.astype(float)
+
+
+def ranks(v: np.ndarray) -> np.ndarray:
+    r = rankdata(v, method="average")
+    return (r - 1) / (len(r) - 1)
+
+
+def main():
+    members, ids = {}, None
+    for name, path in PUBLIC.items():
+        i, x = load(path)
+        assert ids is None or (ids == i).all(), name
+        ids, members[name] = i if ids is None else ids, x
+    for name, (path, col) in OURS.items():
+        i, x = load(path, col)
+        assert (ids == i).all(), name
+        members[name] = x
+    for name, x in members.items():
+        assert np.isfinite(x).all(), name
+
+    def blend(weights: dict) -> np.ndarray:
+        assert abs(sum(weights.values()) - 1) < 1e-9, weights
+        return sum(w * ranks(members[n]) for n, w in weights.items())
+
+    def core(w_total: float, ours: dict) -> dict:
+        w = {n: w_total / len(PUBLIC) for n in PUBLIC}
+        w.update({n: w for n, w in ours.items()})
+        return w
+
+    out = {
+        "stack_core8.csv":          core(1.0, {}),                                  # public bank only
+        "stack_core8_r1010.csv":    core(0.8, {"run1_ens": 0.1, "run2_ens": 0.1}),
+        "stack_core8_r1515.csv":    core(0.7, {"run1_ens": 0.15, "run2_ens": 0.15}),
+        "stack_core8_r2_20.csv":    core(0.8, {"run2_ens": 0.2}),
+        "stack_4way.csv":           {"kozykappa_v20": 0.25, "areebbb_ranks": 0.25,
+                                     "run1_ens": 0.25, "run2_ens": 0.25},
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, weights in out.items():
+        p = OUT / name
+        with open(p, "w") as f:
+            f.write("id,attrition\n")
+            for i, v in zip(ids, blend(weights)):
+                f.write(f"{i},{str(float(v))}\n")
+        print(f"{p}  ({', '.join(f'{n}:{w:.3f}' for n, w in sorted(weights.items()) if w)})")
+
+
+if __name__ == "__main__":
+    main()

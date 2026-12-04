@@ -155,3 +155,22 @@
     a small dose of the run1/run2 ensembles (e.g. 0.7/0.15/0.15 ranks), read off the LB.
 - Open questions for me
   - Keep spending tomorrow's quota on weighted-stack tuning, or stop at 0.83873?
+
+## 2026-12-04 19:55
+- What I did
+  - Prepared tomorrow's weighted-stack sequence and scheduled it (Mario: yes, run it).
+  - Two more public core members: kalidenaiarys seed-consensus (LB 0.83888) and monya1
+    mega-community full stack (nested 0.83764) -> core of 8 bank finals.
+  - stack.py (flat script) builds five candidate files in scratch/kaggle_s6e12/: pure public
+    core (core8), core + 0.1/0.1 run1/run2, core + 0.15/0.15, core + 0.2 run2, and a 4-way
+    (V20 + areebbb + run1 + run2). All verified (299,867 rows, ids, finite).
+  - scratch/push_quota.py: resumable background job, probes num_allowed_now (5/5 used today,
+    resets 00:00 UTC) every 2 min, then submits the sequence 8 min apart. Quota exhaustion
+    surfaces as 403/400 at the upload/create steps, not as a "remaining" message.
+- What is now broken or WIP
+  - The job runs until ~01:40 local tomorrow; the Mac must stay awake, otherwise re-run
+    `source kaggle_env.sh && python3 scratch/push_quota.py` (it resumes, skips submitted files).
+- Next concrete step
+  - In the morning: read the five LB scores, fit the dose curve, keep the best stack.
+- Open questions for me
+  - None.
