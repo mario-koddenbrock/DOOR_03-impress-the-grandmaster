@@ -86,3 +86,10 @@
   - Answer maintainer review on #7; finish A1 run 1, then run 2 with notes.
 - Open questions for me
   - None.
+
+## 2026-12-04 08:10
+- A1 run 1 (Autofit b18d4b, S6E12, single fold, budget 40) finished: baseline 0.83534, best 013 te_pairs_smooth100 0.83556 (+0.0002), ensemble 0.83574 (+0.0004). Report and live page in scratch/autofit_reports/.
+- B2: fork extended with `autofit-cluster` (SLURM and Kubernetes launcher), `autofit-serve --port 0`, a Dockerfile; pushed to PR #7. Tested on DATEXIS (H200): session aba2ba on Adult (5 experiments, baseline 0.93422, ensemble 0.93428) and `autofit predict`. Found and fixed a server memory leak (per-request threads, +0.85 GiB per request); fix verified on the cluster (30 requests, 2.8 GiB).
+- Broken / WIP: SLURM path of the launcher not run on a real cluster (HTW on hold).
+- Next: run 2 on S6E12 with notes; Kaggle submission only after Mario's OK.
+- Open questions: HTW SLURM test of the launcher allowed? Submit run 1 ensemble to Kaggle?
