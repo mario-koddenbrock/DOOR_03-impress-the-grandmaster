@@ -171,6 +171,28 @@
   - The job runs until ~01:40 local tomorrow; the Mac must stay awake, otherwise re-run
     `source kaggle_env.sh && python3 scratch/push_quota.py` (it resumes, skips submitted files).
 - Next concrete step
-  - In the morning: read the five LB scores, fit the dose curve, keep the best stack.
+  - Read the five LB scores, fit the dose curve, keep the best stack.
 - Open questions for me
   - None.
+
+## 2026-12-05 20:59
+- What I did
+  - The scheduled job died when the Mac slept (Dec 4, 20:46) with nothing submitted; relaunched
+    Dec 5 20:24, all five went out 20:24-20:57 (refs 59405469-59406465). Dose curve on the public LB:
+    - pure public core (8 bank finals): 0.83882  <- our best
+    - core 0.8 + run1 0.1 + run2 0.1: 0.83881
+    - core 0.8 + run2 0.2: 0.83881
+    - core 0.7 + run1 0.15 + run2 0.15: 0.83878
+    - 4-way V20 + areebbb + run1 + run2: 0.83859
+  - Reading: the public core alone is the strongest; our TabPFN ensembles (Spearman ~0.9977 vs
+    the core) are diverse but weaker, so any dose costs 0.0000-0.00004 - inside LB noise. The
+    8-file equal-rank average (0.83882) sits just under the best single public files (0.83888),
+    i.e. the bank consensus is slightly below the best tuned bank. A1 ends at 0.83882, up from
+    0.83824 after the run 2 ensemble.
+- What is now broken or WIP
+  - Nothing. Today's quota used; A1 material is complete (run 1 vs run 2, steering effect, LB).
+- Next concrete step
+  - Write up the A1 report (before/after table for the Grandmaster entry).
+- Open questions for me
+  - Squeeze the last ~0.00006 (rank blend of the two 0.83888 files / member-level weights from
+    the 216-member bank, costs tomorrow's quota), or stop at 0.83882?
