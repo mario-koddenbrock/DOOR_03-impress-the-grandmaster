@@ -196,3 +196,19 @@
 - Open questions for me
   - Squeeze the last ~0.00006 (rank blend of the two 0.83888 files / member-level weights from
     the 216-member bank, costs tomorrow's quota), or stop at 0.83882?
+
+## 2026-12-05 21:10
+- What I did
+  - Squeeze round 2 scheduled (Mario: try it). There are three 0.83888 public finals (kozykappa
+    V20, areebbb, kalidenaiarys), so stack.py now builds five more candidates around the
+    top-3 core: top3 alone, top3 + 0.02/0.02 ours, top3 + 0.05/0.05 ours, V20 + 0.05 run2, and
+    top2 + 0.02/0.02 ours. push_quota.py relaunched under `caffeinate -ims` so the Mac cannot
+    idle-sleep the job (last night's death was the Mac sleeping at 20:46); round-1 logs moved to
+    scratch/kaggle_s6e12/round1*.log.
+- What is now broken or WIP
+  - Job runs until ~01:40 local (Dec 6), submits 01:00-01:35. If it still stops: re-run
+    `source kaggle_env.sh && caffeinate -ims python3 scratch/push_quota.py` (resumable).
+- Next concrete step
+  - Read the five scores; the best of them is A1's final LB number.
+- Open questions for me
+  - None.

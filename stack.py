@@ -66,6 +66,11 @@ def main():
         w.update({n: w for n, w in ours.items()})
         return w
 
+    def trio(w_total: float, ours: dict) -> dict:
+        w = {n: w_total / 3 for n in ("kozykappa_v20", "areebbb_ranks", "kalidenaiarys")}
+        w.update({n: w for n, w in ours.items()})
+        return w
+
     out = {
         "stack_core8.csv":          core(1.0, {}),                                  # public bank only
         "stack_core8_r1010.csv":    core(0.8, {"run1_ens": 0.1, "run2_ens": 0.1}),
@@ -73,6 +78,13 @@ def main():
         "stack_core8_r2_20.csv":    core(0.8, {"run2_ens": 0.2}),
         "stack_4way.csv":           {"kozykappa_v20": 0.25, "areebbb_ranks": 0.25,
                                      "run1_ens": 0.25, "run2_ens": 0.25},
+        # squeeze round 2: the three 0.83888 files as core, small doses of our ensembles
+        "stack_top3.csv":           trio(1.0, {}),
+        "stack_top3_d04.csv":       trio(0.96, {"run1_ens": 0.02, "run2_ens": 0.02}),
+        "stack_top3_d10.csv":       trio(0.90, {"run1_ens": 0.05, "run2_ens": 0.05}),
+        "stack_v20_r2_05.csv":      {"kozykappa_v20": 0.95, "run2_ens": 0.05},
+        "stack_top2_d04.csv":       {"kozykappa_v20": 0.48, "areebbb_ranks": 0.48,
+                                     "run1_ens": 0.02, "run2_ens": 0.02},
     }
     OUT.mkdir(parents=True, exist_ok=True)
     for name, weights in out.items():
