@@ -233,3 +233,16 @@
     LB ladder, and the V20+5% run2 stack as the final model).
 - Open questions for me
   - None.
+
+## 2026-12-06 19:04
+- What I did
+  - A1 report written: docs/A1_REPORT.md (both runs, note-to-experiment mapping, Autofit's own
+    work, stack phase, cost, answer to the judging question).
+  - Leaderboard check (890 teams): we sit at rank 92 with 0.83888 (24 teams tied at that score,
+    ranks 75-98; first place 0.83945). Run 1/2 scores would be ~rank 311, core8 ~149.
+- What is now broken or WIP
+  - Nothing. A1 is done end to end.
+- Next concrete step
+  - Mario's call: submit the report as the track-A entry, or start B1 (wind-turbine alerts).
+- Open questions for me
+  - Is the report the final track-A entry, or does it need a second round of cuts?
