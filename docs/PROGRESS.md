@@ -212,3 +212,24 @@
   - Read the five scores; the best of them is A1's final LB number.
 - Open questions for me
   - None.
+
+## 2026-12-06 09:45
+- What I did
+  - Squeeze round 2 ran 09:02-09:35 (refs 59430353-59431728; the Dec 5 night run died again at
+    22:06 - lid-close beats caffeinate - and nothing went out before the relaunch). Results:
+    - V20 + 0.05 run2 ensemble: 0.83888  <- our best, ties the top public files
+    - top 3 (V20/areebbb/kalidenaiarys) equal: 0.83877
+    - top 3 + 0.02/0.02 ours: 0.83877
+    - top 3 + 0.05/0.05 ours: 0.83877
+    - V20 + areebbb + 0.02/0.02 ours: 0.83868
+  - Reading: V20 is the strongest single bank file (the 3-way consensus and adding areebbb both
+    cost), and a 5% dose of the run 2 ensemble on top of it ties the best public score, 0.83888.
+    The top-50 zone is ~0.8388, so A1 lands in it. Full LB ladder: run1 0.83823, run2 0.83824,
+    own blends 0.83826, 9-way 0.83873, core8 0.83882, V20+5% run2 0.83888.
+- What is now broken or WIP
+  - Nothing. Quota used (5/5). A1 is finished.
+- Next concrete step
+  - Write the A1 report for the Grandmaster entry (run 1 vs run 2 before/after, steering effect,
+    LB ladder, and the V20+5% run2 stack as the final model).
+- Open questions for me
+  - None.
