@@ -27,7 +27,7 @@ PUBLIC = {  # member -> file (all are finals of public notebooks, one per notebo
     "monya1_fullstack":   B / "monya1_output/submission_full_stack.csv",      # nested 0.83764
     "asteriospanoras":    B / "asteriospanoras_output/submission_own_stack.csv",  # OOF 0.83727
     # the 265-member-bank generation (Dec 6):
-    "areeb_fixed":        B / "areebbb_fixed_order/submission.csv",           # LB 0.83897 (full-precision resubmission of areebbb_ranks)
+    "areeb_fixed":        B / "areebbb_fixed_order/submission.csv",           # LB 0.83897 (row-order fix of areebbb_ranks; ranks identical)
     "jinusun_265":        B / "jinusun_265/submission.csv",                   # LB 0.83891
     "goodpjw_p4":         B / "goodpjw2008_part4/submission.csv",             # 265 OOF + GenTF bag, score pending
 }
@@ -101,6 +101,8 @@ def main():
         "stack_frontier4_d10.csv":  {"areeb_fixed": 0.225, "jinusun_265": 0.225,
                                      "goodpjw_p4": 0.225, "kozykappa_v20": 0.225,
                                      "run2_ens": 0.10},
+        # free dose control for round 4: run1 at the dose where run2 tied 0.83888
+        "stack_v20_r1_05.csv":      {"kozykappa_v20": 0.95, "run1_ens": 0.05},
     }
     OUT.mkdir(parents=True, exist_ok=True)
     for name, weights in out.items():
