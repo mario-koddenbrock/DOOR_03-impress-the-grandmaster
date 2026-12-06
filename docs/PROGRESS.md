@@ -246,3 +246,40 @@
   - Mario's call: submit the report as the track-A entry, or start B1 (wind-turbine alerts).
 - Open questions for me
   - Is the report the final track-A entry, or does it need a second round of cuts?
+
+## 2026-12-06 20:05
+- What I did
+  - Pushing past 0.83888 (bronze ~ rank 89, needs >= 0.83889), phase 1: member-level bank work,
+    free.
+  - Downloaded the 65-member starter bank (asteriospanoras/s6e12-starter-assets, 246 MB) into
+    scratch/oof_banks/starter_assets/ (OOF + test logits per member, shared SKF5 seed-42 folds).
+    Local eval (scratch/eval_bank.py, the bank's own nested-logit recipe): all 65 members
+    0.837324 - matches the author's own 0.83732. Top-K (10/20/30/50) and equal rank means do not
+    beat it. The 65-member bank alone tops out below V20's 216-member stack, so it is not a
+    blend member tonight.
+  - The bank ecosystem moved while we were squeezing: the community bank grew from 216 to 265
+    members, and three new finals are up:
+    - areebbb "Fixed Order, Better Ranks" - LB 0.83897
+    - jinusun "Generative TF + 265 Bank" - LB 0.83891
+    - goodpjw2008 Part 4 "265 OOF + GenTF Bag" - LB pending
+    All three finals downloaded to scratch/oof_banks/ (submission.csv of each notebook).
+  - Key finding: areeb_fixed (0.83897) is rank-identical to areeb's old 0.83888 file
+    (Spearman 1.000000, identical value distributions, zero ties in both). The +0.00009 was a
+    row-order bug fix in their file, not a new model - the frontier is the 265-bank generation.
+    jinusun_265 is 0.999987 vs V20 (a near-duplicate with the GenTF-bag tweak); goodpjw_p4 is
+    0.999805 vs V20.
+  - Built five round-3 candidates in stack.py (all verified, 299,867 rows):
+    - stack_frontier4: areeb_fixed + jinusun_265 + goodpjw_p4 + V20, equal ranks (public ceiling)
+    - stack_frontier4_d05 / stack_frontier4_d10: same + 5% / 10% run2 ensemble
+    - stack_areebf_d05: areeb_fixed 0.95 + run2 0.05
+    - stack_j265_d05: jinusun_265 0.95 + run2 0.05
+  - push_quota.py PLAN updated to the five files; round-1/2 logs archived as round1*/round2*.
+- What is now broken or WIP
+  - Round-3 job relaunching under caffeinate -ims; the five files go out ~01:00-01:35 local
+    (Dec 7 quota reset). If the Mac sleeps, re-run
+    `source kaggle_env.sh && caffeinate -ims python3 scratch/push_quota.py` (resumable).
+- Next concrete step
+  - Read the five scores; consensus vs single file vs dose curve. If anything clears 0.83889
+    we have bronze; then decide on phase 2 (our own TabPFN OOF members in the bank, ~40M tokens).
+- Open questions for me
+  - None.

@@ -26,6 +26,10 @@ PUBLIC = {  # member -> file (all are finals of public notebooks, one per notebo
     "najiama":            B / "najiama_output/submission.csv",                # OOF 0.83768
     "monya1_fullstack":   B / "monya1_output/submission_full_stack.csv",      # nested 0.83764
     "asteriospanoras":    B / "asteriospanoras_output/submission_own_stack.csv",  # OOF 0.83727
+    # the 265-member-bank generation (Dec 6):
+    "areeb_fixed":        B / "areebbb_fixed_order/submission.csv",           # LB 0.83897 (full-precision resubmission of areebbb_ranks)
+    "jinusun_265":        B / "jinusun_265/submission.csv",                   # LB 0.83891
+    "goodpjw_p4":         B / "goodpjw2008_part4/submission.csv",             # 265 OOF + GenTF bag, score pending
 }
 OURS = {  # member -> (file, column)
     "run1_ens": (Path("scratch/kaggle_s6e12/test.predictions_run1.csv"), "proba_Yes"),  # LB 0.83823
@@ -85,6 +89,18 @@ def main():
         "stack_v20_r2_05.csv":      {"kozykappa_v20": 0.95, "run2_ens": 0.05},
         "stack_top2_d04.csv":       {"kozykappa_v20": 0.48, "areebbb_ranks": 0.48,
                                      "run1_ens": 0.02, "run2_ens": 0.02},
+        # round 3 (Dec 6): the 265-bank frontier - areeb_fixed 0.83897, jinusun_265 0.83891,
+        # goodpjw_p4 (265 OOF + GenTF bag), V20 0.83888 (rank-identical to jinusun_265 at 0.99999)
+        "stack_frontier4.csv":      {"areeb_fixed": 0.25, "jinusun_265": 0.25,
+                                     "goodpjw_p4": 0.25, "kozykappa_v20": 0.25},
+        "stack_frontier4_d05.csv":  {"areeb_fixed": 0.2375, "jinusun_265": 0.2375,
+                                     "goodpjw_p4": 0.2375, "kozykappa_v20": 0.2375,
+                                     "run2_ens": 0.05},
+        "stack_areebf_d05.csv":     {"areeb_fixed": 0.95, "run2_ens": 0.05},
+        "stack_j265_d05.csv":       {"jinusun_265": 0.95, "run2_ens": 0.05},
+        "stack_frontier4_d10.csv":  {"areeb_fixed": 0.225, "jinusun_265": 0.225,
+                                     "goodpjw_p4": 0.225, "kozykappa_v20": 0.225,
+                                     "run2_ens": 0.10},
     }
     OUT.mkdir(parents=True, exist_ok=True)
     for name, weights in out.items():
