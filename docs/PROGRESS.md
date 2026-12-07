@@ -337,3 +337,31 @@
     (TabPFN OOF members, ~40M tokens) vs stopping at bronze (rank 78).
 - Open questions for me
   - None.
+
+## 2026-12-07 11:10
+- What I did
+  - Re-anchored on the challenge (full text now in docs/CHALLENGE.md, verbatim) and agreed with
+    Mario on two submissions:
+    1. Track A: S6E12 + 0.83890 (rank 78/948, top 10%) + A1_REPORT.md + planned Kaggle
+       discussion post.
+    2. Track B: "Autofit outside Claude Code" - the B2 model-backend port (local open-weights /
+       remote GPU server, SLURM+K8s, fork branch local-backends, PR #7 draft, issue #6, full
+       remote session on OpenML Adult) plus the fact that this whole session (OpenCode on a
+       self-hosted Qwen3 27B via HTW vLLM) drove the Track A run end to end. Write-up =
+       B2_REPORT.md + fork README.
+  - Honest scope note for B2: the inner Autofit agent still ran on Claude (it is a Claude Code
+    plugin); what is ported is (a) the TabPFN model backend and (b) the orchestration/steering
+    layer to a non-Claude agent.
+  - Handoff audit: the repo now carries everything a fresh session needs - CHALLENGE.md (rules
+    + entry plan), A1_REPORT.md, PROGRESS.md (running log, incl. the HTW job 239149 and what to
+    do in the morning), stack.py comments (which public files are verified good/weak), IDEAS.md,
+    PLAN.md, autofit fork (~/Repository/autofit, branch local-backends, pushed).
+- What is now broken or WIP
+  - B2_REPORT.md being written; the final Track A number waits on round 4 (01:03-01:35 local).
+- Next concrete step
+  1. Morning: read <HPC-scratch>/s6e12_r4/239149.out, pull the five scores, update the
+      LB ladder and the final number in A1_REPORT.md.
+  2. Finish B2_REPORT.md; README pass in the autofit fork; Kaggle discussion post; submit both.
+  3. Delete ~/kaggle_env_s6e12 on HTW after the job.
+- Open questions for me
+  - None.
