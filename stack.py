@@ -103,6 +103,16 @@ def main():
                                      "run2_ens": 0.10},
         # free dose control for round 4: run1 at the dose where run2 tied 0.83888
         "stack_v20_r1_05.csv":      {"kozykappa_v20": 0.95, "run1_ens": 0.05},
+        # round 4 (Dec 7): the areeb files are empirically weak (~0.83827 as blend members,
+        # though their titles claim 0.83888/0.83897) - drop them. Clean verified files:
+        # jinusun_265 (0.83891, ours at 0.95+0.05 run2: 0.83890), goodpjw_p4 (0.83897 rank 14),
+        # V20 (0.83888)
+        "stack_j265_pure.csv":      {"jinusun_265": 1.0},
+        "stack_frontier3.csv":      {"jinusun_265": 1/3, "goodpjw_p4": 1/3,
+                                     "kozykappa_v20": 1/3},
+        "stack_frontier3_d05.csv":  {"jinusun_265": 0.95/3, "goodpjw_p4": 0.95/3,
+                                     "kozykappa_v20": 0.95/3, "run2_ens": 0.05},
+        "stack_g4_d05.csv":         {"goodpjw_p4": 0.95, "run2_ens": 0.05},
     }
     OUT.mkdir(parents=True, exist_ok=True)
     for name, weights in out.items():

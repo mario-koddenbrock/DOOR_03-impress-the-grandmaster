@@ -283,3 +283,36 @@
     we have bronze; then decide on phase 2 (our own TabPFN OOF members in the bank, ~40M tokens).
 - Open questions for me
   - None.
+
+## 2026-12-07 08:45
+- What I did
+  - The Dec 6 overnight job died at 21:45 (third sleep death); nothing submitted, no quota lost.
+    Relaunched during the day: all five round-3 files went out 07:56-08:29 (refs 59479754-
+    59481315). Scores:
+    - jinusun_265 0.95 + run2 0.05: 0.83890  <- our best, up from 0.83888
+    - frontier 4-way (incl. areeb_fixed): 0.83884; +5% run2: 0.83884; +10%: 0.83883
+    - areeb_fixed 0.95 + run2 0.05: 0.83826
+  - LB (948 teams now): we are rank 78 with 0.83890. Top-10% bar (rank 94) is 0.83889, so
+    the bronze target (top 10%) is reached. Top of the board: URAD 0.83945, Alexander Biller
+    0.83919, MILANFX 0.83907.
+  - Key finding: the areeb files (old and "fixed") are empirically ~0.83827-quality as blend
+    members (areebf_d05 = 0.83826, and every consensus that included them underperformed the
+    clean files). Their 0.83888/0.83897 titles must refer to other output files of those
+    notebooks (the fixed-order notebook shipped 12 variants; we had taken submission.csv).
+    Lesson: a notebook's submission.csv is not guaranteed to be the scored file.
+  - goodpjw_p4 (Part 4, 265 OOF + GenTF bag) scored 0.83897 (rank 14) - verified strong.
+  - Reading: on clean files a 5% dose of the run2 ensemble costs ~0.00000-0.00001; the
+    winning recipe is single strongest file + 5% run2. The clean 3-way consensus
+    (jinusun_265 + goodpjw_p4 + V20) has never been tested - it is the main open candidate.
+  - Round 4 built and scheduled in stack.py / push_quota.py (round-3 logs archived):
+    g4_d05 (best file + 5% run2), frontier3 clean consensus, frontier3_d05, j265 pure
+    (file-identity check vs its 0.83891), v20_r1_05 (run1 vs run2 dose control).
+- What is now broken or WIP
+  - Quota used (5/5). Round 4 goes out Dec 8 at 01:00 local (overnight) or ~08:00 during the
+    day - three overnight deaths, so daytime is the safer default.
+- Next concrete step
+  - Read the five round-4 scores; if the clean consensus or g4_d05 clears 0.83891 we climb
+    the 0.83890 cluster (ranks 75-87). Then decide on phase 2 (TabPFN OOF members, ~40M
+    tokens) for the push toward the 0.839x top.
+- Open questions for me
+  - Round 4: overnight (Mac awake) or daytime? Start phase 2 in parallel?
