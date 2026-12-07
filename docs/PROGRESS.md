@@ -365,3 +365,39 @@
   3. Delete ~/kaggle_env_s6e12 on HTW after the job.
 - Open questions for me
   - None.
+
+## 2026-12-07 12:05
+- What I did
+  - Read all 40 S6E12 forum threads (142 messages; saved scratch/lb/forum_digest.txt).
+    Findings that change the plan:
+  - LB noise: bootstrapped SE ≈ 0.0021 (chenshiyo); on S6E11 only 1 of the public top 30
+    made the private top 30. Our 0.00002 public differences are noise; the medal is decided
+    on the private board by honest CV. The forum's consensus thread explicitly warns against
+    "blind blenders" and public-board chasing - our stack phase is exactly that, so the
+    discussion post must be transparent about it.
+  - Diversity is the only stack currency: "73 public OOF files behave like 4" (davutkursun);
+    7 own models added ~0.000001 to a 212-file stack; "members that still move the stack are
+    the ones built differently, like the generative transformers" (arizalfirdaus123). A lone
+    TabPFN-4 added nothing to a 59-model stack (htunkhi), but our 7-member TabPFN ensemble
+    has moved the public LB at a 5% dose - that is the Phase 2 case.
+  - Phase 2 cost re-estimate: one TabPFN-4 recipe, full 5-fold OOF + test ≈ 3.5-5M tokens
+    (htunkhi's token table), not the ~40M I assumed.
+  - Three feature leads we have not used: (a) matchaohm's "staircase" - the six 0.1-step
+    score columns jump at integer boundaries plus a shared fraction-digit profile (x.9 above,
+    x.8 below the line), 44-93% of excess misfit; (b) masayakawamata reproduced the original
+    5,000-row dataset exactly and nearly its attrition risk equation (holdout AUC 0.99942),
+    and the generator's burnout/work-life equations transfer to the competition data;
+    (c) utkarshkviim: performance_rating x salary_hike_pct is the strongest pair (+0.053).
+  - Two other Autofit users (itsmarlo 0.83743, pavan 0.83726): context size beats feature
+    engineering for TabPFN (+0.0020 for 100k->600k rows vs <=0.00022 for features); swapping
+    columns beats adding them. Our full-context ensemble (0.83824) already beats their
+    full-context plain models. The frontier files' "GenTF" = generative field-token
+    transformers pretrained on unlabeled train+test (qiuqiuh, open bank).
+- What is now broken or WIP
+  - Nothing. Round 4 still runs tonight as planned.
+- Next concrete step
+  - Re-scoped Phase 2: one 5-fold-CV TabPFN recipe on the shared seed-42 folds (~5M tokens)
+    with staircase + risk-score features, then blend with the best frontier file. Decide with
+    Mario after the round-4 scores.
+- Open questions for me
+  - Proceed with the re-scoped Phase 2 after round 4?
