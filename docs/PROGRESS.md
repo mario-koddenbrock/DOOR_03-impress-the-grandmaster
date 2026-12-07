@@ -316,3 +316,24 @@
     tokens) for the push toward the 0.839x top.
 - Open questions for me
   - Round 4: overnight (Mac awake) or daytime? Start phase 2 in parallel?
+
+## 2026-12-07 10:50
+- What I did
+  - Moved the round-4 submission job from the Mac to the HTW cluster so the laptop can be
+    closed (Mario's request; three overnight Mac-sleep deaths). Plain SLURM job, no agent
+    needed: the job is deterministic (sleep until 00:03 UTC, then submit the five files 8 min
+    apart). Job 239149, Debug_node, 1 CPU, 16 h walltime, started 10:44, confirmed sleeping.
+  - Job details: <HPC-scratch>/s6e12_r4/ (kaggle_submit.py + files/), logs in
+    239149.out/.err, FAIL/TIMEOUT mail to <redacted-email>. Credentials in
+    ~/kaggle_env_s6e12 on HTW (mode 600, same pattern as the autofit-serve token) - delete
+    after the job. Cluster kaggle is 1.6.17 on py3.6: no python -m kaggle and no
+    competition_get_submission_limits, so the script uses api.competition_submit() directly
+    and relies on the 120 s retry loop for any quota error (max 45 tries per file).
+  - Stopped the Mac-local push_quota.py scheduler (would have double-submitted at 01:00).
+- What is now broken or WIP
+  - Nothing. Expected: five submissions 01:03-01:35 local, ALL DONE ~01:36.
+- Next concrete step
+  - Morning: read 239149.out, pull the five scores, update the ladder; then decide phase 2
+    (TabPFN OOF members, ~40M tokens) vs stopping at bronze (rank 78).
+- Open questions for me
+  - None.
