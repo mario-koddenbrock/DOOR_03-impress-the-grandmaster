@@ -10,10 +10,10 @@ tested end to end:
    orchestrated by a non-Claude agent: OpenCode running a self-hosted Qwen3 27B via the
    university's vLLM, instead of Claude Code.
 
-Honest scope: Autofit's inner modelling agent is a Claude Code plugin and still ran on Claude in
-every session below. What moved off Claude is (a) where the models compute, and (b) who drives
-the machine — the understanding-of-the-data and steering layer. A full port of the inner agent
-to another LLM is the open follow-up.
+Honest scope: Autofit's inner modelling agent is a Claude Code plugin. In Parts 1 and 2 it still
+ran on Claude. Part 3 runs it on a self-hosted model. What moved off Claude is (a) where the
+models compute, (b) who drives the machine (the understanding-of-the-data and steering layer),
+and (c) in Part 3, the inner agent itself.
 
 ## Part 1: model backends (`AUTOFIT_BACKEND`)
 
@@ -59,10 +59,10 @@ Service, Dockerfile). 1191 tests pass, 10 new, fakes only (no torch in CI).
 
 ## Part 2: a non-Claude agent driving Autofit end to end
 
-The Track A run (`A1_REPORT.md`, S6E12, LB 0.83890, rank 78/948, top 10%) was not steered from
+The Track A run (`A1_REPORT.md`, S6E12, LB 0.83896, rank ~67/1,095) was not steered from
 Claude Code. It was steered from an OpenCode session whose model is a **self-hosted Qwen3 27B
-served by the university's vLLM** (free, HTW GPU, via a LiteLLM provider) — no Anthropic key in
-the loop.
+served by the university's vLLM** (free, HTW GPU, via a LiteLLM provider). The orchestration
+layer had no Anthropic key; the inner Autofit agent still ran on Claude in these sessions.
 
 What the non-Claude agent did, all through the public CLI:
 
@@ -80,10 +80,31 @@ What the non-Claude agent did, all through the public CLI:
 
 Why it matters: the steering layer is where the human-in-the-loop value of Autofit lives ("you
 bring the understanding of the data"). It now runs on a free self-hosted model instead of a
-paid LLM API, and combined with Part 1 the whole loop can run without any TabPFN API token.
+paid LLM API. Part 1 shows the TabPFN side can run on open weights. Part 3 runs the inner agent
+on the same kind of model.
+
+## Part 3: the inner agent on a self-hosted model
+
+`AUTOFIT_OPEN_AGENT_MODEL` runs Autofit's agent loop on qwen3.8-27b (HTW vLLM), reached through an
+Anthropic-compatible shim (`tools/qwen_anthropic_shim.py`). The shim reorders messages, because the
+HTW gateway rejects a system message that is not first. The full Autofit test suite passes
+(1,220 tests).
+
+Two complete sessions on OpenML Adult (48,842 rows, budget 8, ROC AUC, 8 of 8 experiments):
+
+- **73c126**: TabPFN backend remote (`autofit-serve` on HTW, job 239482) and inner agent
+  qwen3.8-27b. Final ensemble of 4 experiments, 0.9343 against a baseline of 0.9342. This is the
+  first run with both changes at once.
+- **9357e8**: final ensemble of 3 experiments, 0.9343 against a baseline of 0.9342.
+
+The Claude reference run is session 338825 (HTW A100, same data and budget): ensemble 0.9343.
+The two runs match on this dataset. The data does not show whether the open-weights agent is
+better or worse at steering.
 
 ## Session reports
 
+- `docs/reports/autofit-report-73c126.html` — inner agent on Qwen, remote backend (Adult).
+- `docs/reports/autofit-report-9357e8.html` — inner agent on Qwen (Adult).
 - `scratch/autofit_reports/autofit-report-338825.html` — the HTW A100 remote session (Adult).
 - `scratch/autofit_reports/autofit-report-aba2ba.html` — the Kubernetes session (Adult).
 - `scratch/autofit_reports/autofit-report-{b18d4b,1bcb7b}.html` — the two S6E12 sessions driven

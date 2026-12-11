@@ -464,3 +464,159 @@
     the smoke test, then the full run in the background with a log.
 - Open questions for me
   - None.
+
+## 2026-12-07 13:53
+- What I did
+  - Token: read from the cached Autofit login (~/.autofit/login_token, mode 600) into
+    TABPFN_TOKEN for the process only; not written anywhere.
+  - Smoke test (3000 rows, 5 folds) passed end to end; output in scratch/phase2_smoke/.
+  - Started the full Phase 2 run in the background: phase2/oof_tabpfn4.py, TabPFN-4 default
+    ensemble size, shared SKF5 seed-42 folds. Log: scratch/oof/phase2_run.log. Fold checkpoints:
+    scratch/oof/phase2_parts/.
+  - Cost estimate from the API (estimate_cost): about 12.4M tokens total at the default
+    n_estimators=4.
+- What is now broken or WIP
+  - Full run in progress. Blend step on hold until round 4 (HTW job 239149) reports this evening.
+- Next concrete step
+  - When the log ends with DONE or an error, report per-fold AUC and pooled OOF AUC.
+- Open questions for me
+  - None.
+
+## 2026-12-07 14:02
+- What I did
+  - Full Phase 2 run finished, exit 0. Per-fold ROC AUC: 0.836570, 0.836622, 0.835629,
+    0.836926, 0.836261. Pooled OOF ROC AUC 0.836397 over 699,689 rows. Test predictions
+    (fold-mean) for 299,867 rows.
+  - Outputs: scratch/oof/phase2_tabpfn4.parquet (test), scratch/oof/phase2_tabpfn4.oof.parquet
+    (OOF). Log: scratch/oof/phase2_run.log.
+- What is now broken or WIP
+  - Not blended. The blend waits for round 4 (HTW job 239149).
+  - Not yet compared with the existing scratch/oof/lgbm*.parquet on the same folds.
+- Next concrete step
+  - Read round 4 scores; then test phase2 as a member in stack.py against jinusun_265.
+- Open questions for me
+  - None.
+
+## 2026-12-07 14:46
+- What I did
+  - Wrote phase2/compare_oof.py and ran it on the shared SKF5 seed-42 folds. Phase 2 pooled OOF
+    AUC 0.836397 sits with the public bank members (0.83637 to 0.83675) and above our own LightGBM
+    (0.83536 to 0.83558).
+  - Phase 2 correlates 0.992 to 0.996 (Spearman) with the public members, and a 50/50 rank blend
+    with any of them gains +0.00031 to +0.00038 AUC per fold over the pair's mean.
+  - Control: two public members blended 50/50 gain +0.00019 to +0.00036. Phase 2 blends are at the
+    top of that range, not clearly above it.
+  - Reading: Phase 2 is a comparable, well-scored member. It adds no more diversity than another
+    public member would. Not evidence for a stack gain on its own.
+- What is now broken or WIP
+  - 50/50 rank blends only; the stack.py weighting is not tested. Round 4 still pending.
+- Next concrete step
+  - Test Phase 2 in stack.py weights after round 4 is read; decide whether it earns a submission.
+- Open questions for me
+  - Include Phase 2 in a submission at all, given the control result?
+
+## 2026-12-08 10:21
+- What I did
+  - Read HTW job 239149 (via ssh cluster). State TIMEOUT at 16:00:22 (walltime), nothing submitted.
+    Every upload attempt failed with "Connection timed out" against Kaggle from the compute node
+    (<compute-node>), first attempt 01:11 local, then every ~11 min to the limit.
+  - Kaggle submissions list (read-only): no entries from 8 Dec; newest is 7 Dec 07:29.
+  - HTW login node reaches kaggle.com (HTTP 200). So the submit step must run there, not on the
+    compute node.
+  - Files for round 4 are still in <HPC-scratch>/s6e12_r4/files/ (five CSVs).
+- What is now broken or WIP
+  - Round 4 not submitted. Today's Kaggle quota (5) is unused.
+  - Credential file ~/kaggle_env_s6e12 on HTW still present (plan: delete after job).
+- Next concrete step
+  - With approval: resubmit the five files from the login node, then delete the credential file.
+- Open questions for me
+  - Resubmit the five round 4 files now from the login node?
+
+## 2026-12-08 11:14
+- What I did
+  - Round 4 done from the Mac: five submissions, 10:38 to 11:11, all COMPLETE (log:
+    scratch/kaggle_s6e12/submit_round4.log). Public scores: goodpjw_p4 0.95 + run2 0.05 0.83896 (best),
+    frontier 3-way 0.83893, frontier 3-way 0.95 + run2 0.83892, jinusun_265 alone 0.83891,
+    V20 0.95 + run1 0.83888.
+  - Best = about rank 67 of 1,095 (snapshot 8 Dec 10:14). Previous best 0.83890 is now rank ~103.
+  - Deleted ~/kaggle_env_s6e12 on HTW (confirmed absent).
+  - Updated docs/A1_REPORT.md (round 4 section), docs/KAGGLE_POST_DRAFT.md (best result and credit),
+    docs/SUBMISSION_FORM.md (LB number).
+- What is now broken or WIP
+  - Phase 2 stack test on OOF (phase2/stack_oof_test.py): 5% dose +0.00002 over its control. Not
+    submitted; needs your go. The round-4 public scores cannot tell the difference.
+  - Kaggle post not posted; needs your approval of the final text.
+  - Prose check (ai-writing-signs) not run on the post or the B2 report.
+- Next concrete step
+  - Your go/no-go on the post and on a Phase 2 submission.
+- Open questions for me
+  - Post the Kaggle discussion now, and under what name?
+  - Submit a 5% Phase 2 stack, or keep quota for later?
+
+## 2026-12-08 22:07
+- What I did
+  - Ran phase2/greedy_oof_stack.py: greedy forward selection (with replacement) over 50 public OOF
+    members (CV >= 0.8355) plus Phase 2, on the shared folds. Honest check: select on four folds,
+    score on the fifth.
+  - Held-out mean AUC: with Phase 2 0.837198, without 0.837192; difference +0.000005 (sd 0.000007).
+    Phase 2 adds nothing measurable to a greedy stack. The stack beats the best single member by
+    about +0.0002 on held-out folds.
+  - Nothing posted, nothing submitted.
+- What is now broken or WIP
+  - Kaggle post on hold (Mario: "don't post yet, we can do better").
+- Next concrete step
+  - Decide what "better" means: (a) a stack from greedy picks (needs their test predictions from the
+    bank, free), or (b) more diverse TabPFN members (API spend, 4-12M tokens).
+- Open questions for me
+  - Which direction for "do better", and is a spend of about 12M tokens acceptable?
+
+## 2026-12-08 22:34
+- What I did
+  - Built the greedy-selection stack from the public bank's test vectors (phase2/build_greedy_stack.py):
+    15 picks, 9 distinct members, Phase 2 excluded. Written to scratch/kaggle_s6e12/stack_greedy.csv.
+    Not submitted. OOF pooled AUC 0.837218 (in-sample); Spearman 0.9990 with stack_g4_d05.
+  - Wrote phase2/oof_tabpfn4_te.py: TabPFN-4 with per-value target encoding (smoothing 100, inner
+    5-fold for training rows) on the shared folds. Smoke test (3000 rows) ran; its OOF AUC (0.7932)
+    is not comparable to the full run (small-sample target encoding is noisy).
+  - Started the full run in the background (you approved the token spend). Log:
+    scratch/oof/phase2te_run.log; fold checkpoints scratch/oof/phase2te_parts/.
+- What is now broken or WIP
+  - Full TE-TabPFN run (about 12M tokens). Kaggle post on hold; no submissions since round 4.
+- Next concrete step
+  - When the run finishes: held-out stack test with phase2/stack_oof_test.py style check against the
+    greedy picks (with the TE model vs without).
+- Open questions for me
+  - None.
+
+## 2026-12-08 23:26
+- What I did
+  - TE-TabPFN full run finished (5 folds, pooled OOF AUC 0.836840; a restart after two API drops
+    resumed from checkpoints). Per fold: 0.836867, 0.837129, 0.836141, 0.837366, 0.836712.
+  - phase2/te_stack_test.py: added one equal-weight slot to the greedy picks. TE-TabPFN +0.000012
+    (sd 0.000009); raw Phase 2 +0.000004; control public member -0.000013. TE is ahead of the control
+    by about 0.000025, which is about the size of its fold-to-fold noise. Marginal.
+  - Nothing posted, nothing submitted.
+- Next concrete step
+  - Decide whether to build a stack with the TE model (free, from its test vectors) and whether to submit.
+
+## 2026-12-09 18:45
+- Decision (Mario): 0.83896 (goodpjw_p4 0.95 + run2 0.05) is the final Track A score. No further stacking.
+- What I did
+  - Prose check (ai-writing-signs) on docs/KAGGLE_POST_DRAFT.md: almost no vocabulary hits. Replaced the
+    meta line "which I should be upfront about" with "The leaderboard result:".
+  - Same check on the B2 report (autofit fork, docs/track-b/B2_REPORT.md): removed 12 em dashes and 4
+    bold list labels; dropped "(the rubric asks)" from one heading. All 75 numeric tokens unchanged
+    (checked against the committed version). Fork change is NOT committed yet.
+- Open
+  - Post the Kaggle draft (needs approval of text and account name).
+  - Commit and push the B2 report prose fix in the fork (needs your go).
+  - Link the report from the fork README.
+
+## 2026-12-09 19:51
+- Inner-agent port (autofit fork, branch qwen-inner-agent, commit 2d49554): AUTOFIT_OPEN_AGENT_MODEL
+  lets the agent loop run on qwen3.8-27b; tools/qwen_anthropic_shim.py fixes the message order the
+  HTW gateway rejects ("System message must be at the beginning"). Full autofit suite: 1220 passed.
+- Probe: one Claude Code call through the shim returned OK.
+- Clean run: autofit-serve on HTW (job 239482, Debug_node), session 73c126 on OpenML Adult
+  (48,842 rows, budget 8, roc_auc, report model none, agent qwen3.8-27b via the shim).
+- Compare with Claude sessions 338825 (HTW A100, Adult, budget 8, baseline 0.9342, ensemble 0.9343).

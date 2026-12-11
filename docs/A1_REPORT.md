@@ -1,7 +1,7 @@
 # A1 Report: Playground S6E12 — steering an Autofit session
 
 Kaggle Playground Series S6E12, "Predicting Employee Attrition" (slug `playground-series-s6e12`).
-890 teams, metric ROC AUC on the public leaderboard, deadline 31 Dec 2026.
+1,095 teams (8 Dec snapshot), metric ROC AUC on the public leaderboard, deadline 31 Dec 2026.
 Data: 699,689 train / 299,867 test rows, 27 features, 17.8% attrition. Synthetic, generated
 from a CC0 HR dataset that itself simulates the IBM-style attrition domain.
 
@@ -86,6 +86,23 @@ Dose curve: 10-20% of our ensembles costs 0.00001-0.00004; 5% of the note-driven
 ensemble on top of the single strongest bank file ties the best public score. 0.83888 is
 tied by 24 teams (ranks 75-98); the current first place is 0.83945.
 
+## Round 4 (8 Dec): the clean files
+
+Five submissions from the Mac on 8 Dec (the HTW compute node could not reach Kaggle; see
+PROGRESS.md). Public scores, leaderboard snapshot 8 Dec 10:14 (1,095 teams):
+
+| Submission | Public LB |
+|---|---|
+| goodpjw_p4 0.95 + run2 0.05 (`stack_g4_d05`) | **0.83896**, rank ~67 |
+| frontier 3-way, equal ranks (jinusun_265 + goodpjw_p4 + V20) | 0.83893 |
+| frontier 3-way 0.95 + run2 0.05 | 0.83892 |
+| jinusun_265 alone | 0.83891 |
+| V20 0.95 + run1 0.05 | 0.83888 |
+
+The best file is the single strongest clean member (goodpjw_p4) with a 5% dose of our run2
+ensemble. The differences between the top four are about 0.00005, which is inside the public
+standard error (about 0.002); the ranking of these files on the private board is not known.
+
 ## Cost
 
 83 experiments across the two sessions (~81.5M TabPFN API tokens, monthly account),
@@ -100,8 +117,9 @@ artifacts only: no API tokens, 10 leaderboard submissions.
 - **Something the Grandmaster hasn't seen?** A controlled before/after of human steering
   notes on an identical budget and fold — the notes are the only difference between the
   runs, and they are visible in the experiment record and the final ensemble — plus the
-  note-driven run 2 ensemble holding a 5% seat in the community OOF-bank stack at the top
-  public score (rank 92/890). The stack itself is community practice; the seat in it,
+  note-driven run 2 ensemble holding a 5% seat in the community OOF-bank stack. Final Track A
+  entry: goodpjw_p4 0.95 + run 2 ensemble 0.05, public 0.83896, about rank 67/1,095 (8 Dec).
+  The stack itself is community practice; the seat in it,
   steered by three notes, is not.
 
 ## Files

@@ -94,8 +94,8 @@ The simplest version that counts:
 
 Two submissions:
 
-1. **Track A** — S6E12, `mariokoddenbrock`, LB 0.83890 rank 78/948 (top 10%; round 4 may
-   improve). Write-up = `A1_REPORT.md` + (planned) Kaggle discussion post. Autofit sessions
+1. **Track A** — S6E12, `mariokoddenbrock`, LB 0.83896 rank ~67/1,095 (final, round 4 of 8 Dec).
+   Write-up = `A1_REPORT.md` + Kaggle discussion post (draft `KAGGLE_POST_DRAFT.md`). Autofit sessions
    `b18d4b` (no notes) and `1bcb7b` (steering notes); reports in `scratch/autofit_reports/`.
 2. **Track B** — "Autofit outside Claude Code": (a) the model backend ported to local open-
    weights and a remote GPU server on the university cluster (SLURM/K8s; fork branch
