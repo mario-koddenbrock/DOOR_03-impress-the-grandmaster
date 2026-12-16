@@ -98,10 +98,10 @@ Two submissions:
    Write-up = `A1_REPORT.md` + Kaggle discussion post (draft `KAGGLE_POST_DRAFT.md`). Autofit sessions
    `b18d4b` (no notes) and `1bcb7b` (steering notes); reports in `scratch/autofit_reports/`.
 2. **Track B** — "Autofit outside Claude Code": (a) the model backend ported to local open-
-   weights and a remote GPU server on the university cluster (SLURM/K8s; fork branch
+   weights and a remote GPU server (SLURM or Kubernetes; fork branch
    `local-backends`, PR #7 draft, issue #6; full remote session on OpenML Adult), and (b) the
    orchestration/steering layer run by a non-Claude agent: this session runs in OpenCode on a
-   self-hosted Qwen3 27B via HTW vLLM and drove the whole Track A run end to end. Write-up =
+   self-hosted Qwen3 27B via a vLLM server and drove the whole Track A run end to end. Write-up =
    `B2_REPORT.md` + the fork README.
 
 Remaining work for the submissions is tracked in `PROGRESS.md`.

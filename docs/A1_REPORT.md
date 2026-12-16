@@ -88,7 +88,7 @@ tied by 24 teams (ranks 75-98); the current first place is 0.83945.
 
 ## Round 4 (8 Dec): the clean files
 
-Five submissions from the Mac on 8 Dec (the HTW compute node could not reach Kaggle; see
+Five submissions from the Mac on 8 Dec (the cluster node could not reach Kaggle; see
 PROGRESS.md). Public scores, leaderboard snapshot 8 Dec 10:14 (1,095 teams):
 
 | Submission | Public LB |

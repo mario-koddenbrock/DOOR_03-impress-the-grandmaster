@@ -34,8 +34,8 @@ Kaggle username:
 
 Short description:
 Track B. Autofit's TabPFN backend ported to open weights, runnable locally or on a GPU server
-(SLURM on HTW, Kubernetes), verified on full OpenML Adult sessions. The steering layer of the S6E12
-run was driven by a non-Claude agent (OpenCode on a self-hosted Qwen3 27B via HTW vLLM). The inner
+(SLURM or Kubernetes), verified on full OpenML Adult sessions. The steering layer of the S6E12
+run was driven by a non-Claude agent (OpenCode on a self-hosted Qwen3 27B via a vLLM server). The inner
 modelling agent also runs on a self-hosted model (qwen3.8-27b): two full OpenML Adult sessions
 (73c126, 9357e8) ran on it, one with the remote TabPFN backend.
 
