@@ -8,7 +8,7 @@ tested end to end:
    (`mario-koddenbrock/autofit`), upstream issue #6, PR #7 (draft).
 2. **The agent layer** — the whole competition run (sessions, steering, predicts, submissions)
    orchestrated by a non-Claude agent: OpenCode running a self-hosted Qwen3 27B via the
-   university's vLLM, instead of Claude Code.
+   a self-hosted vLLM server, instead of Claude Code.
 
 Honest scope: Autofit's inner modelling agent is a Claude Code plugin. In Parts 1 and 2 it still
 ran on Claude. Part 3 runs it on a self-hosted model. What moved off Claude is (a) where the
@@ -33,7 +33,7 @@ Service, Dockerfile). 1191 tests pass, 10 new, fakes only (no torch in CI).
 
 ### Evidence: full sessions on cluster GPUs
 
-- **HTW SLURM (A100), session 338825** — `autofit-serve` as SLURM job 239065, SSH tunnel from
+- **SLURM (A100), session 338825** — `autofit-serve` as SLURM job 239065, SSH tunnel from
   the laptop, `AUTOFIT_BACKEND=remote`. OpenML Adult (48,842 rows, 8 folds, budget 8): baseline
   TabPFN-3.5 ROC AUC 0.9342, best experiment `007 no_sign_flip` 0.9343, ensemble 0.9343.
   `autofit predict` on new rows went through the server. ~7.5 s/fold, 70–85 s/experiment; the
@@ -61,7 +61,7 @@ Service, Dockerfile). 1191 tests pass, 10 new, fakes only (no torch in CI).
 
 The Track A run (`A1_REPORT.md`, S6E12, LB 0.83896, rank ~67/1,095) was not steered from
 Claude Code. It was steered from an OpenCode session whose model is a **self-hosted Qwen3 27B
-served by the university's vLLM** (free, HTW GPU, via a LiteLLM provider). The orchestration
+served by a self-hosted vLLM server** (via a LiteLLM provider). The orchestration
 layer had no Anthropic key; the inner Autofit agent still ran on Claude in these sessions.
 
 What the non-Claude agent did, all through the public CLI:
@@ -76,7 +76,7 @@ What the non-Claude agent did, all through the public CLI:
 - generated the test predictions with `autofit predict`;
 - built the post-Autofit stack phase (rank blends with the community OOF-bank finals), verified
   every file, and drove all 20+ leaderboard submissions, including the overnight SLURM submit
-  job on HTW.
+  job.
 
 Why it matters: the steering layer is where the human-in-the-loop value of Autofit lives ("you
 bring the understanding of the data"). It now runs on a free self-hosted model instead of a
@@ -85,19 +85,19 @@ on the same kind of model.
 
 ## Part 3: the inner agent on a self-hosted model
 
-`AUTOFIT_OPEN_AGENT_MODEL` runs Autofit's agent loop on qwen3.8-27b (HTW vLLM), reached through an
+`AUTOFIT_OPEN_AGENT_MODEL` runs Autofit's agent loop on qwen3.8-27b (vLLM server), reached through an
 Anthropic-compatible shim (`tools/qwen_anthropic_shim.py`). The shim reorders messages, because the
-HTW gateway rejects a system message that is not first. The full Autofit test suite passes
+gateway rejects a system message that is not first. The full Autofit test suite passes
 (1,220 tests).
 
 Two complete sessions on OpenML Adult (48,842 rows, budget 8, ROC AUC, 8 of 8 experiments):
 
-- **73c126**: TabPFN backend remote (`autofit-serve` on HTW, job 239482) and inner agent
+- **73c126**: TabPFN backend remote (`autofit-serve` on a SLURM GPU node, job 239482) and inner agent
   qwen3.8-27b. Final ensemble of 4 experiments, 0.9343 against a baseline of 0.9342. This is the
   first run with both changes at once.
 - **9357e8**: final ensemble of 3 experiments, 0.9343 against a baseline of 0.9342.
 
-The Claude reference run is session 338825 (HTW A100, same data and budget): ensemble 0.9343.
+The Claude reference run is session 338825 (SLURM A100, same data and budget): ensemble 0.9343.
 The two runs match on this dataset. The data does not show whether the open-weights agent is
 better or worse at steering.
 
@@ -105,7 +105,7 @@ better or worse at steering.
 
 - `docs/reports/autofit-report-73c126.html` — inner agent on Qwen, remote backend (Adult).
 - `docs/reports/autofit-report-9357e8.html` — inner agent on Qwen (Adult).
-- `scratch/autofit_reports/autofit-report-338825.html` — the HTW A100 remote session (Adult).
+- `scratch/autofit_reports/autofit-report-338825.html` — the SLURM A100 remote session (Adult).
 - `scratch/autofit_reports/autofit-report-aba2ba.html` — the Kubernetes session (Adult).
 - `scratch/autofit_reports/autofit-report-{b18d4b,1bcb7b}.html` — the two S6E12 sessions driven
   by the OpenCode/Qwen agent (Track A).
@@ -116,7 +116,7 @@ See the fork's `deploy/README.md` for the full options. Short form:
 
 ```bash
 # 1. serve a model on a cluster GPU (SLURM example; kubernetes equivalent in the README)
-autofit-cluster up slurm --ssh hpc --partition gpu --time 4:00:00 \
+autofit-cluster up slurm --ssh <your-ssh-host> --partition <gpu-partition> --time 4:00:00 \
     --setup 'eval "$(conda shell.bash hook)"' --setup 'conda activate autofit-serve'
 eval "$(autofit-cluster env)"          # sets AUTOFIT_BACKEND=remote + URL + token
 
@@ -134,5 +134,5 @@ machine — no cluster at all.
 
 - Adult sessions (Part 1): cluster GPU time only — open-weights models, no TabPFN tokens.
 - S6E12 (Part 2): the steering/orchestration layer ran entirely on free vLLM inference
-  (university); the two inner Autofit sessions used the usual TabPFN API (81.5M tokens,
+  (self-hosted); the two inner Autofit sessions used the usual TabPFN API (81.5M tokens,
   ~$5.62 of Claude usage for the inner agent).
