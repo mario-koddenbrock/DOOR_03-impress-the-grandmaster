@@ -105,10 +105,9 @@ better or worse at steering.
 
 - `docs/reports/autofit-report-73c126.html` — inner agent on Qwen, remote backend (Adult).
 - `docs/reports/autofit-report-9357e8.html` — inner agent on Qwen (Adult).
-- `scratch/autofit_reports/autofit-report-338825.html` — the SLURM A100 remote session (Adult).
-- `scratch/autofit_reports/autofit-report-aba2ba.html` — the Kubernetes session (Adult).
-- `scratch/autofit_reports/autofit-report-{b18d4b,1bcb7b}.html` — the two S6E12 sessions driven
-  by the OpenCode/Qwen agent (Track A).
+The reports for the SLURM A100 session (338825), the Kubernetes session (aba2ba) and the two
+S6E12 sessions (b18d4b, 1bcb7b) are not in this repo. They contain local file paths, so they stay
+on the machine that ran them.
 
 ## How to run
 

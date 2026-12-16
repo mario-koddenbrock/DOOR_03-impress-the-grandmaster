@@ -124,6 +124,6 @@ artifacts only: no API tokens, 10 leaderboard submissions.
 
 ## Files
 
-Sessions `b18d4b` / `1bcb7b` under `~/.autofit/sessions/`; reports in
-`scratch/autofit_reports/`; bank artifacts in `scratch/oof_banks/`; all submission CSVs and
+Sessions `b18d4b` / `1bcb7b` under `~/.autofit/sessions/`; reports kept
+locally (not in this repo, they contain local paths); bank artifacts in `scratch/oof_banks/`; all submission CSVs and
 the LB snapshots in `scratch/kaggle_s6e12/` and `scratch/lb/`; stack builder `stack.py`.
